@@ -6,7 +6,6 @@
 //! <https://download.microsoft.com/download/9/c/5/9c5b2167-8017-4bae-9fde-d599bac8184a/authenticode_pe.docx>
 use const_oid::db::rfc5912;
 use md5::digest::Digest;
-use rsa::RsaPublicKey;
 use rsa::signature::hazmat::PrehashVerifier;
 use rsa::traits::SignatureScheme;
 
@@ -59,7 +58,7 @@ fn signed_attrs_to_signature_der(sa: &asn1::SignedAttrs) -> Option<Vec<u8>> {
 
     let mut res = Vec::with_capacity(sa.value.len() + 2);
 
-    let header = der::Header::new(der::Tag::Set, sa.value.len()).ok()?;
+    let header = der::Header::new(der::Tag::Set, der::Length::try_from(sa.value.len()).ok()?);
     header.encode(&mut res).ok()?;
     res.extend(sa.value);
 
@@ -140,7 +139,7 @@ fn verify_rsa_key<D: Digest + const_oid::AssociatedOid>(
     signature: &[u8],
     data: &[u8],
 ) -> bool {
-    let Ok(pubkey) = RsaPublicKey::try_from(spki) else {
+    let Ok(pubkey) = rsa::PublicKey::try_from(spki) else {
         return false;
     };
 

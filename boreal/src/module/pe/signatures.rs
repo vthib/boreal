@@ -339,7 +339,7 @@ fn parse_ms_countersig<'a>(
         return;
     }
     let Some(tst_info) = signed_data.encap_content_info.econtent.and_then(|v| {
-        let octet_string = v.decode_as::<asn1::OctetStringRef<'_>>().ok()?;
+        let octet_string = v.decode_as::<&asn1::OctetStringRef>().ok()?;
         asn1::TstInfo::from_der(octet_string.as_bytes()).ok()
     }) else {
         return;
