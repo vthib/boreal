@@ -9,7 +9,7 @@ keywords = ["boreal", "yara", "parser"]
 categories = ["parser-implementations"]
 edition = "2024"
 # MSRV
-rust-version = "1.85"
+rust-version = "1.88"
 
 [dependencies]
 # Parsing library

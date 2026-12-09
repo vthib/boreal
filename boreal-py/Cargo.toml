@@ -9,7 +9,7 @@ keywords = ["boreal", "yara", "string-matching", "scan", "python"]
 categories = ["api-bindings", "text-processing"]
 edition = "2024"
 # MSRV
-rust-version = "1.85"
+rust-version = "1.88"
 
 homepage = "https://github.com/vthib/boreal/"
 documentation = "https://vthib.github.io/boreal/boreal-py/dev/yara_compatibility_mode/"
