@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use object::elf::{self, FileHeader32, FileHeader64};
-use object::read::elf::{Dyn, FileHeader, ProgramHeader, SectionHeader, Sym};
+use object::read::elf::{Dyn, FileHeader, ProgramHeader, SectionHeader, SectionTable, Sym};
 use object::{Endianness, FileKind};
 
 use crate::memory::Region;
@@ -452,7 +452,13 @@ pub(crate) fn entry_point<Elf: FileHeader>(
 }
 
 fn sections<Elf: FileHeader>(header: &Elf, e: Elf::Endian, mem: &[u8]) -> Option<Value> {
-    let section_table = header.sections(e, mem).ok()?;
+    let sections = header.section_headers(e, mem).ok()?;
+    let strings = header
+        .section_strings(e, mem, sections)
+        .ok()
+        .unwrap_or_default();
+    let section_table = SectionTable::<Elf>::new(sections, strings);
+
     Some(Value::Array(
         section_table
             .iter()
