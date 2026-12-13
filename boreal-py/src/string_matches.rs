@@ -8,7 +8,7 @@ use ::boreal::scanner;
 use crate::{YARA_PYTHON_COMPATIBILITY, string_match_instance::StringMatchInstance};
 
 /// Details about the matches of a string.
-#[pyclass(frozen, module = "boreal", skip_from_py_object)]
+#[pyclass(frozen, module = "boreal")]
 #[derive(Clone, Hash)]
 pub struct StringMatches {
     /// Name of the string.
