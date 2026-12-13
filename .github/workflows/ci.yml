@@ -187,16 +187,34 @@ jobs:
       RUSTFLAGS: -Dwarnings
 
     steps:
-      # On macos 14, yara does not find the openssl include dir, so retrieve
+      # On macos 15, yara does not find the openssl include dir, so retrieve
       # them and set them properly.
-      - name: Setup openssl
+      - name: Setup openssl 3
         run: |
+          brew unlink openssl@4 || true
+          brew unlink openssl@1.1 || true
+          brew link --overwrite --force openssl@3
+
+          OPENSSL_PREFIX="$(brew --prefix openssl@3)"
+
+          # Apply immediately in this shell
+          export PKG_CONFIG_PATH="$OPENSSL_PREFIX/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+
+          # Check which .pc file is actually selected
+          echo "OpenSSL prefix: $OPENSSL_PREFIX"
+          echo "pkg-config file: $(pkg-config --variable=pcfiledir libcrypto)"
+          pkg-config --modversion libcrypto
           pkg-config --cflags libcrypto
           pkg-config --libs-only-L libcrypto
-          OPENSSL_INCLUDE_DIR=$(pkg-config --cflags libcrypto | cut -dI -f2-)
-          OPENSSL_LIB_DIR=$(pkg-config --libs-only-L libcrypto | cut -dL -f2-)
-          echo "YARA_OPENSSL_INCLUDE_DIR=$OPENSSL_INCLUDE_DIR" >> $GITHUB_ENV
-          echo "YARA_OPENSSL_LIB_DIR=$OPENSSL_LIB_DIR" >> $GITHUB_ENV
+
+          # Persist for subsequent steps
+          echo "OPENSSL_PREFIX=$OPENSSL_PREFIX" >> "$GITHUB_ENV"
+          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> "$GITHUB_ENV"
+          echo "OPENSSL_ROOT_DIR=$OPENSSL_PREFIX" >> "$GITHUB_ENV"
+
+          # Derive paths from the selected formula, not pkg-config
+          echo "YARA_OPENSSL_INCLUDE_DIR=$OPENSSL_PREFIX/include" >> "$GITHUB_ENV"
+          echo "YARA_OPENSSL_LIB_DIR=$OPENSSL_PREFIX/lib" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v5
 
