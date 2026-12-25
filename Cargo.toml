@@ -83,3 +83,5 @@ struct_field_names = "allow"
 single_match_else = "allow"
 too_many_lines = "allow"
 unnested_or_patterns = "allow"
+# prevents writing conditions in a more readable way for no benefits.
+ifs_as_logical_ops = "allow"
