@@ -98,12 +98,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [x86_64, x86]
+        target: [x86_64]
 
   # Linux for musl
   build-musllinux:
     name: Build wheel for musllinux ${{ matrix.target }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
 
     - uses: actions/checkout@v5
@@ -142,7 +142,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [x86_64, x86]
+        target: [x86_64]
 
   # Source wheel
   build-source:
