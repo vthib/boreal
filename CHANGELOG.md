@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-25-12
+
+### boreal
+
+#### Changed
+
+- Update `object` to `0.41` [#295](https://github.com/vthib/boreal/pull/295) and
+  [#299](https://github.com/vthib/boreal/pull/299).
+- Update `borsh` to `1.9` [#295](https://github.com/vthib/boreal/pull/295).
+
+#### Fixed
+
+- `elf.symtab_entries` and `elf.dynsym_entries` are now undefined if the string
+  table goes out of bound [#300](https://github.com/vthib/boreal/pull/300).
+
+### boreal-py
+
+#### Changed
+
+- Update `pyo3` to `0.30` [#295](https://github.com/vthib/boreal/pull/295).
+
 ## [1.4.0] - 2026-10-16
 
 This release replaces the Aho-Corasick automaton used to scan for atoms with a new,
@@ -831,7 +852,8 @@ Main changes:
 
 Initial release.
 
-[unreleased]: https://github.com/vthib/boreal/compare/v1.4.0...HEAD
+[unreleased]: https://github.com/vthib/boreal/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/vthib/boreal/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/vthib/boreal/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/vthib/boreal/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/vthib/boreal/compare/v1.1.0...v1.2.0
