@@ -1946,10 +1946,10 @@ fn add_resources(
 
                         let rva = entry_data.offset_to_data.get(LE);
                         let offset = utils::va_to_file_offset(mem, sections, rva);
-                        if ty == u32::from(pe::RT_VERSION) {
-                            if let Some(offset) = offset {
-                                version_info::read_version_info(mem, offset as usize, &mut infos);
-                            }
+                        if ty == u32::from(pe::RT_VERSION)
+                            && let Some(offset) = offset
+                        {
+                            version_info::read_version_info(mem, offset as usize, &mut infos);
                         }
 
                         data.resource_languages.push(lang);

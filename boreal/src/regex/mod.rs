@@ -302,16 +302,14 @@ impl From<meta::BuildError> for Error {
 impl From<regex_automata::hybrid::BuildError> for Error {
     fn from(err: regex_automata::hybrid::BuildError) -> Self {
         // TODO: would be nice to have a simpler way of finding out this information
-        if let Some(source) = err.source() {
-            if let Some(nfa_err) =
+        if let Some(source) = err.source()
+            && let Some(nfa_err) =
                 source.downcast_ref::<regex_automata::nfa::thompson::BuildError>()
-            {
-                if let Some(size_limit) = nfa_err.size_limit() {
-                    return Self(format!(
-                        "Compiled regex exceeds size limit of {size_limit} bytes.",
-                    ));
-                }
-            }
+            && let Some(size_limit) = nfa_err.size_limit()
+        {
+            return Self(format!(
+                "Compiled regex exceeds size limit of {size_limit} bytes.",
+            ));
         }
 
         Self(err.to_string())

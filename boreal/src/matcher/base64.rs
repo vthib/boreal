@@ -51,8 +51,8 @@ pub fn encode_base64(s: &[u8], alphabet: Option<&[u8; 64]>, offset: usize) -> Op
         _ => 0,
     };
 
-    let mut iter = s[chunks_offset..].chunks_exact(3);
-    for chunk in &mut iter {
+    let iter = s[chunks_offset..].as_chunks::<3>();
+    for chunk in iter.0 {
         let v: u32 = (u32::from(chunk[0]) << 16) | (u32::from(chunk[1]) << 8) | u32::from(chunk[2]);
 
         res.push(alphabet[((v >> 18) & 0x3F) as usize]);
@@ -61,7 +61,7 @@ pub fn encode_base64(s: &[u8], alphabet: Option<&[u8; 64]>, offset: usize) -> Op
         res.push(alphabet[(v & 0x3F) as usize]);
     }
 
-    match iter.remainder() {
+    match iter.1 {
         [a] => {
             // We have to encode [a, 0, 0]. This only gives 1 valid encoded byte out of the 4.
             res.push(alphabet[((*a >> 2) & 0x3F) as usize]);

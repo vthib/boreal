@@ -745,10 +745,10 @@ impl MachO {
             if i64::from(file.cputype) != v1 {
                 continue;
             }
-            if let Some(v2) = v2 {
-                if i64::from(file.cpusubtype) != v2 {
-                    continue;
-                }
+            if let Some(v2) = v2
+                && i64::from(file.cpusubtype) != v2
+            {
+                continue;
             }
             return Some(i.into());
         }
@@ -765,10 +765,10 @@ impl MachO {
             if i64::from(file.cputype) != v1 {
                 continue;
             }
-            if let Some(v2) = v2 {
-                if i64::from(file.cpusubtype) != v2 {
-                    continue;
-                }
+            if let Some(v2) = v2
+                && i64::from(file.cpusubtype) != v2
+            {
+                continue;
             }
 
             let entry_point = file.entry_point?;

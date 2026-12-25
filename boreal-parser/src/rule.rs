@@ -430,22 +430,22 @@ fn validate_modifiers(modifiers: &VariableModifiers) -> Result<(), ErrorKind> {
             });
         }
     }
-    if modifiers.nocase {
-        if let Some(base64) = &modifiers.base64 {
-            return Err(ErrorKind::ModifiersIncompatible {
-                first_modifier_name: if base64.ascii { "base64" } else { "base64wide" }.to_owned(),
-                second_modifier_name: "nocase".to_owned(),
-            });
-        }
+    if modifiers.nocase
+        && let Some(base64) = &modifiers.base64
+    {
+        return Err(ErrorKind::ModifiersIncompatible {
+            first_modifier_name: if base64.ascii { "base64" } else { "base64wide" }.to_owned(),
+            second_modifier_name: "nocase".to_owned(),
+        });
     }
 
-    if modifiers.fullword {
-        if let Some(base64) = &modifiers.base64 {
-            return Err(ErrorKind::ModifiersIncompatible {
-                first_modifier_name: if base64.ascii { "base64" } else { "base64wide" }.to_owned(),
-                second_modifier_name: "fullword".to_owned(),
-            });
-        }
+    if modifiers.fullword
+        && let Some(base64) = &modifiers.base64
+    {
+        return Err(ErrorKind::ModifiersIncompatible {
+            first_modifier_name: if base64.ascii { "base64" } else { "base64wide" }.to_owned(),
+            second_modifier_name: "fullword".to_owned(),
+        });
     }
 
     Ok(())

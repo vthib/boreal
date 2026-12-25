@@ -28,10 +28,10 @@ pub fn pdb_path(
         // try first as an RVA, then as a raw offset. See logic from libyara for explanations.
         let raw_data_addr = debug_dir.address_of_raw_data.get(LE);
         let raw_data_ptr = debug_dir.pointer_to_raw_data.get(LE);
-        if raw_data_addr != 0 {
-            if let Some(v) = utils::va_to_file_offset(mem, sections, raw_data_addr) {
-                offset = v;
-            }
+        if raw_data_addr != 0
+            && let Some(v) = utils::va_to_file_offset(mem, sections, raw_data_addr)
+        {
+            offset = v;
         }
         if offset == 0 && raw_data_ptr != 0 {
             offset = raw_data_ptr;

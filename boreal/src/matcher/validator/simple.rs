@@ -243,10 +243,10 @@ fn check_nodes_reverse<'a>(mut nodes: &[SimpleNode], mut mem: &'a [u8]) -> Optio
                 // handled.
                 for jump_len in (*from..=*to).rev() {
                     let jump_len = usize::from(jump_len);
-                    if let Some(new_len) = mem.len().checked_sub(jump_len) {
-                        if let Some(res) = check_nodes_reverse(nodes, &mem[..new_len]) {
-                            return Some(res);
-                        }
+                    if let Some(new_len) = mem.len().checked_sub(jump_len)
+                        && let Some(res) = check_nodes_reverse(nodes, &mem[..new_len])
+                    {
+                        return Some(res);
                     }
                 }
                 return None;
@@ -258,10 +258,10 @@ fn check_nodes_reverse<'a>(mut nodes: &[SimpleNode], mut mem: &'a [u8]) -> Optio
                     let branch_length = usize::from(*branch_length);
                     let (branch_nodes, rest_nodes) = nodes.split_at(branch_length);
 
-                    if let Some(rest) = check_nodes_reverse(branch_nodes, mem) {
-                        if let Some(end) = check_nodes_reverse(nodes_after_alt, rest) {
-                            return Some(end);
-                        }
+                    if let Some(rest) = check_nodes_reverse(branch_nodes, mem)
+                        && let Some(end) = check_nodes_reverse(nodes_after_alt, rest)
+                    {
+                        return Some(end);
                     }
                     nodes = rest_nodes;
                 }

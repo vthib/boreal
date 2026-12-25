@@ -255,19 +255,15 @@ impl RunExtractor {
 
     fn close_run(&mut self, at_end: bool) {
         if self.left_closed {
-            if !at_end {
-                if let Some(last_part) = self.run_open_right.last_mut() {
-                    last_part.end_position = Some(self.current_position);
-                }
+            if !at_end && let Some(last_part) = self.run_open_right.last_mut() {
+                last_part.end_position = Some(self.current_position);
             }
             if !self.run_open_right.is_empty() {
                 self.runs.push(std::mem::take(&mut self.run_open_right));
             }
         } else {
-            if !at_end {
-                if let Some(last_part) = self.run_open_left.last_mut() {
-                    last_part.end_position = Some(self.current_position);
-                }
+            if !at_end && let Some(last_part) = self.run_open_left.last_mut() {
+                last_part.end_position = Some(self.current_position);
             }
             self.left_closed = true;
         }
@@ -388,11 +384,11 @@ fn run_into_atoms(parts: &[HirPart]) -> Option<Atoms<'_>> {
     for i in 0..parts.len() {
         let mut len = 0;
         for j in (i + 1)..=parts.len() {
-            if let Some(rank) = get_parts_rank(&parts[i..j]) {
-                if best_slice.is_none() || rank > best_rank {
-                    best_slice = Some(i..j);
-                    best_rank = rank;
-                }
+            if let Some(rank) = get_parts_rank(&parts[i..j])
+                && (best_slice.is_none() || rank > best_rank)
+            {
+                best_slice = Some(i..j);
+                best_rank = rank;
             }
             // Break if the sum of those parts is longer than the
             // atom size, but without counting the first element:

@@ -256,7 +256,9 @@ fn add_guids(metadata: &MetadataRoot, res: &mut HashMap<&'static str, Value>) {
     // See ECMA 335 II.24.2.5
     let nb_guids = stream_data.len() / 16;
     let guids = stream_data
-        .chunks_exact(16)
+        .as_chunks::<16>()
+        .0
+        .iter()
         // Only pick 16 guids max
         .take(16)
         .map(|g| {
@@ -1066,10 +1068,10 @@ impl<'data> TablesData<'data> {
 
             // Generic names end with the ` character and an number indicating the number
             // of generic types, we remove it.
-            if let Some(name) = name.as_mut() {
-                if let Some(pos) = name.iter().position(|b| *b == b'`') {
-                    *name = &name[..pos];
-                }
+            if let Some(name) = name.as_mut()
+                && let Some(pos) = name.iter().position(|b| *b == b'`')
+            {
+                *name = &name[..pos];
             }
 
             let namespace = self.read_string()?;
@@ -1513,10 +1515,10 @@ impl<'data> TablesData<'data> {
             // 1 if the index points to a MethodDef
             if owner & 0x01 == 0 {
                 // We skip the first class in the classes vec.
-                if owner_index >= 1 {
-                    if let Some(class) = self.classes.get_mut(owner_index - 1) {
-                        class.generic_params.push(name.map(ToOwned::to_owned));
-                    }
+                if owner_index >= 1
+                    && let Some(class) = self.classes.get_mut(owner_index - 1)
+                {
+                    class.generic_params.push(name.map(ToOwned::to_owned));
                 }
             } else if let Some(method) = self.methods.get_mut(owner_index) {
                 method.generic_params.push(name.map(ToOwned::to_owned));
@@ -2044,10 +2046,10 @@ impl Method {
             .collect();
 
         // For some reason, in yara, the return_type is forced to undefined for constructors.
-        if let Some(name) = name.as_ref() {
-            if name == b".ctor" || name == b".cctor" {
-                return_type = None;
-            }
+        if let Some(name) = name.as_ref()
+            && (name == b".ctor" || name == b".cctor")
+        {
+            return_type = None;
         }
 
         Value::object([
