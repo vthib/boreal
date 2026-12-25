@@ -500,7 +500,7 @@ impl MonteCarloPi {
 
 impl MathDigest for MonteCarloPi {
     fn update(&mut self, data: &[u8]) {
-        for w in data.chunks_exact(MONTEN) {
+        for w in data.as_chunks::<MONTEN>().0 {
             let mut mx = 0.0_f64;
             let mut my = 0.0_f64;
 
