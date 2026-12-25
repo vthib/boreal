@@ -262,10 +262,10 @@ impl HashScanner {
                 if let Some(w1) = self.width1.as_ref() {
                     w1.probe(atom & 0xFF, index, 1, &mut on_match)?;
                 }
-            } else if available >= 1 {
-                if let Some(w1) = self.width1.as_ref() {
-                    w1.probe(u32::from(mem[index]), index, 1, &mut on_match)?;
-                }
+            } else if available >= 1
+                && let Some(w1) = self.width1.as_ref()
+            {
+                w1.probe(u32::from(mem[index]), index, 1, &mut on_match)?;
             }
 
             index += 1;

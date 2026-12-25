@@ -10,10 +10,10 @@ pub(super) fn ord_lookup(dll_name: &[u8], ord: u16) -> Vec<u8> {
         if let Some(v) = wsock32_ord_lookup(ord) {
             return v.to_owned();
         }
-    } else if dll_name.eq_ignore_ascii_case(b"oleaut32.dll") {
-        if let Some(v) = oleaut32_ord_lookup(ord) {
-            return v.to_owned();
-        }
+    } else if dll_name.eq_ignore_ascii_case(b"oleaut32.dll")
+        && let Some(v) = oleaut32_ord_lookup(ord)
+    {
+        return v.to_owned();
     }
 
     format!("ord{ord}").into_bytes()

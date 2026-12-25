@@ -197,10 +197,10 @@ impl Compiler {
         // Check libyara accepts it.
         // TODO: add a way to get the warnings in yara-rust
         // For the moment, check the rule is not rejected at least.
-        if let Some(compiler) = self.yara_compiler.take() {
-            if let Err(err) = compiler.add_rules_str(rules) {
-                panic!("conformity test failed for libyara: {err:?}");
-            }
+        if let Some(compiler) = self.yara_compiler.take()
+            && let Err(err) = compiler.add_rules_str(rules)
+        {
+            panic!("conformity test failed for libyara: {err:?}");
         }
     }
     pub fn set_include_callback<F>(&mut self, callback: F)
@@ -1031,10 +1031,10 @@ fn compare_module_values_on_input(
     // (because it contains two functions).
     // This is very annoying to handle when comparing module values, so just remove
     // this dummy value when the file is not a pe, it serves no purpose.
-    if let ModuleValue::Object(map) = &mut yara_value {
-        if matches!(map.get("is_pe"), Some(ModuleValue::Integer(0))) {
-            map.remove("rich_signature");
-        }
+    if let ModuleValue::Object(map) = &mut yara_value
+        && matches!(map.get("is_pe"), Some(ModuleValue::Integer(0)))
+    {
+        map.remove("rich_signature");
     }
 
     let mut diffs = Vec::new();

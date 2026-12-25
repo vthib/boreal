@@ -872,14 +872,13 @@ impl Inner {
 
         let res = self.do_scan(mem, &mut scan_data);
 
-        if (scan_data.params.callback_events & CallbackEvents::SCAN_STATISTICS).0 != 0 {
-            if let Some(cb) = &mut scan_data.callback {
-                if let Some(stats) = scan_data.statistics {
-                    // Ignore the return value for this event, there is no point in aborting
-                    // here.
-                    let _r = (cb)(ScanEvent::ScanStatistics(stats));
-                }
-            }
+        if (scan_data.params.callback_events & CallbackEvents::SCAN_STATISTICS).0 != 0
+            && let Some(cb) = &mut scan_data.callback
+            && let Some(stats) = scan_data.statistics
+        {
+            // Ignore the return value for this event, there is no point in aborting
+            // here.
+            let _r = (cb)(ScanEvent::ScanStatistics(stats));
         }
 
         res
@@ -909,10 +908,10 @@ impl Inner {
             let res = self.evaluate_without_matches(&mut mem, scan_data);
 
             #[cfg(feature = "profiling")]
-            if let Some(stats) = scan_data.statistics.as_mut() {
-                if let Some(start) = start {
-                    stats.no_scan_eval_duration = start.elapsed();
-                }
+            if let Some(stats) = scan_data.statistics.as_mut()
+                && let Some(start) = start
+            {
+                stats.no_scan_eval_duration = start.elapsed();
             }
 
             match res {
@@ -975,10 +974,10 @@ impl Inner {
         if eval_ctx.namespace_disabled.iter().all(|v| *v) {
             scan_data.rules.clear();
             #[cfg(feature = "profiling")]
-            if let Some(stats) = scan_data.statistics.as_mut() {
-                if let Some(start) = start {
-                    stats.rules_eval_duration = start.elapsed();
-                }
+            if let Some(stats) = scan_data.statistics.as_mut()
+                && let Some(start) = start
+            {
+                stats.rules_eval_duration = start.elapsed();
             }
             return Ok(());
         }
@@ -999,10 +998,10 @@ impl Inner {
         }
 
         #[cfg(feature = "profiling")]
-        if let Some(stats) = scan_data.statistics.as_mut() {
-            if let Some(start) = start {
-                stats.rules_eval_duration = start.elapsed();
-            }
+        if let Some(stats) = scan_data.statistics.as_mut()
+            && let Some(start) = start
+        {
+            stats.rules_eval_duration = start.elapsed();
         }
         Ok(())
     }
@@ -1084,10 +1083,10 @@ impl Inner {
                     };
 
                     #[cfg(feature = "profiling")]
-                    if let Some(stats) = scan_data.statistics.as_mut() {
-                        if let Some(start_fetch) = start_fetch {
-                            stats.fetch_memory_duration += start_fetch.elapsed();
-                        }
+                    if let Some(stats) = scan_data.statistics.as_mut()
+                        && let Some(start_fetch) = start_fetch
+                    {
+                        stats.fetch_memory_duration += start_fetch.elapsed();
                     }
 
                     self.atom_scanner
@@ -1121,10 +1120,10 @@ impl Inner {
         }
 
         #[cfg(feature = "profiling")]
-        if let Some(stats) = scan_data.statistics.as_mut() {
-            if let Some(start) = start {
-                stats.ac_duration = start.elapsed();
-            }
+        if let Some(stats) = scan_data.statistics.as_mut()
+            && let Some(start) = start
+        {
+            stats.ac_duration = start.elapsed();
         }
 
         Ok(matches)
