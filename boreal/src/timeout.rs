@@ -20,7 +20,7 @@ impl TimeoutChecker {
 
     pub fn check_timeout(&mut self) -> bool {
         self.counter = self.counter.wrapping_add(1);
-        self.counter % (10 * 1024) == 0 && self.start.elapsed() >= self.duration
+        self.counter.is_multiple_of(10 * 1024) && self.start.elapsed() >= self.duration
     }
 }
 

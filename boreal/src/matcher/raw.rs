@@ -168,7 +168,7 @@ fn apply_wide_word_boundaries(
 fn unwide(mem: &[u8]) -> Vec<u8> {
     let mut res = Vec::new();
 
-    for b in mem.chunks_exact(2) {
+    for b in mem.as_chunks::<2>().0 {
         if b[1] != b'\0' {
             break;
         }

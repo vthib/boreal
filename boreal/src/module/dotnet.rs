@@ -256,7 +256,9 @@ fn add_guids(metadata: &MetadataRoot, res: &mut HashMap<&'static str, Value>) {
     // See ECMA 335 II.24.2.5
     let nb_guids = stream_data.len() / 16;
     let guids = stream_data
-        .chunks_exact(16)
+        .as_chunks::<16>()
+        .0
+        .iter()
         // Only pick 16 guids max
         .take(16)
         .map(|g| {
