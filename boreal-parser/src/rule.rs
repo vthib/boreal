@@ -310,6 +310,7 @@ fn string_declaration(input: Input) -> ParseResult<VariableDeclaration> {
 
 /// A single parsed modifier
 #[derive(Clone, Debug, PartialEq)]
+#[allow(variant_size_differences)]
 enum Modifier {
     Wide,
     Ascii,

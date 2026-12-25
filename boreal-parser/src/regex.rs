@@ -74,6 +74,7 @@ pub enum Node {
 
 /// Regex class.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[allow(variant_size_differences)]
 pub enum ClassKind {
     /// Perl style class, e.g. `\w`, `\d`.
     Perl(PerlClass),
