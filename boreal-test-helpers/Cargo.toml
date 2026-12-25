@@ -9,3 +9,5 @@ publish = false
 [dependencies]
 memmap2.workspace = true
 tempfile.workspace = true
+
+[lints]
