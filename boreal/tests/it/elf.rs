@@ -1,3 +1,8 @@
+use std::mem::offset_of;
+
+use object::read::elf::FileHeader;
+use object::{LittleEndian as LE, elf};
+
 use crate::libyara_compat::util::{
     ELF_X64_FILE, ELF32_FILE, ELF32_MIPS_FILE, ELF32_NOSECTIONS, ELF32_SHAREDOBJ, ELF64_FILE,
 };
@@ -154,4 +159,40 @@ rule test {
         &contents,
         true,
     );
+}
+
+#[test]
+fn test_out_of_bounds_symbol_string_table() {
+    // Overwrite length of strtab section to make it out of bound.
+    fn with_out_of_bounds_strtab(elf: &[u8], section_type: elf::SectionType) -> Vec<u8> {
+        let header = elf::FileHeader64::<LE>::parse(elf).unwrap();
+        let sections = header.section_headers(LE, elf).unwrap();
+        let section = sections
+            .iter()
+            .find(|section| section.sh_type.get(LE) == section_type)
+            .unwrap();
+
+        // Find offset for sh_size of the string table linked to this section.
+        let sh_link = section.sh_link.get(LE) as usize;
+        let offset = header.e_shoff.get(LE) as usize
+            + sh_link * size_of::<elf::SectionHeader64<LE>>()
+            + offset_of!(elf::SectionHeader64<LE>, sh_size);
+
+        let mut res = elf.to_vec();
+        // Do not use u64::MAX to avoid overflow when added to section offset.
+        res[offset..offset + 8].copy_from_slice(&(1_u64 << 40).to_le_bytes());
+        res
+    }
+
+    // The tables are properly parsed by default.
+    test(ELF_X64_FILE, "elf.symtab_entries > 0");
+    test(ELF_X64_FILE, "elf.dynsym_entries > 0");
+
+    // Making the table size way too big should make the entries table undefined.
+    let mem = with_out_of_bounds_strtab(ELF_X64_FILE, elf::SHT_SYMTAB);
+    test(&mem, "not defined elf.symtab_entries");
+    test(&mem, "elf.dynsym_entries > 0");
+    let mem = with_out_of_bounds_strtab(ELF_X64_FILE, elf::SHT_DYNSYM);
+    test(&mem, "elf.symtab_entries > 0");
+    test(&mem, "not defined elf.dynsym_entries");
 }
