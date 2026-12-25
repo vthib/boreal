@@ -127,10 +127,10 @@ fn va_to_file_offset_inner(sections: &SectionTable, va: u32) -> Option<u32> {
     }
 
     // Special behavior from libyara: if va is before the first section, it is returned as is.
-    if let Some(first_section_va) = sections.iter().map(|s| s.virtual_address.get(LE)).min() {
-        if va < first_section_va {
-            return Some(va);
-        }
+    if let Some(first_section_va) = sections.iter().map(|s| s.virtual_address.get(LE)).min()
+        && va < first_section_va
+    {
+        return Some(va);
     }
 
     None

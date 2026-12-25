@@ -234,10 +234,10 @@ impl AtomScanner {
             }
 
             #[cfg(feature = "profiling")]
-            if let Some(stats) = scan_data.statistics.as_mut() {
-                if let Some(start) = start {
-                    stats.raw_regexes_eval_duration += start.elapsed();
-                }
+            if let Some(stats) = scan_data.statistics.as_mut()
+                && let Some(start) = start
+            {
+                stats.raw_regexes_eval_duration += start.elapsed();
             }
         }
 
@@ -328,20 +328,21 @@ impl AtomScanner {
             // we actually want to replace previous matches with new, longer ones, if they
             // share the same start.
             let mut start_position = 0;
-            if let Some(mat) = var_matches.last() {
-                if mat.base == region.start && !matcher.has_greedy_reverse_validator() {
-                    start_position = mat.offset + 1;
-                }
+            if let Some(mat) = var_matches.last()
+                && mat.base == region.start
+                && !matcher.has_greedy_reverse_validator()
+            {
+                start_position = mat.offset + 1;
             }
 
             let res = matcher.process_literal_match(region.mem, m, start_position, match_type);
 
             #[cfg(feature = "profiling")]
             {
-                if let Some(stats) = scan_data.statistics.as_mut() {
-                    if let Some(start) = start_instant {
-                        stats.ac_confirm_duration += start.elapsed();
-                    }
+                if let Some(stats) = scan_data.statistics.as_mut()
+                    && let Some(start) = start_instant
+                {
+                    stats.ac_confirm_duration += start.elapsed();
                 }
             }
 
@@ -371,16 +372,12 @@ impl AtomScanner {
                 if (scan_data.params.callback_events & CallbackEvents::STRING_REACHED_MATCH_LIMIT).0
                     != 0
                     && scan_data.string_reached_match_limit.insert(matcher_index)
+                    && let Some(cb) = &mut scan_data.callback
+                    && let Some(string_identifier) = build_string_identifier(scanner, matcher_index)
                 {
-                    if let Some(cb) = &mut scan_data.callback {
-                        if let Some(string_identifier) =
-                            build_string_identifier(scanner, matcher_index)
-                        {
-                            match (cb)(ScanEvent::StringReachedMatchLimit(string_identifier)) {
-                                ScanCallbackResult::Continue => (),
-                                ScanCallbackResult::Abort => return Err(ScanError::CallbackAbort),
-                            }
-                        }
+                    match (cb)(ScanEvent::StringReachedMatchLimit(string_identifier)) {
+                        ScanCallbackResult::Continue => (),
+                        ScanCallbackResult::Abort => return Err(ScanError::CallbackAbort),
                     }
                 }
             }

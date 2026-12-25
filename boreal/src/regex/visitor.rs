@@ -52,15 +52,15 @@ pub fn visit<V: Visitor>(mut hir: &Hir, mut visitor: V) -> V::Output {
     let mut stack = Vec::new();
 
     loop {
-        if let VisitAction::Continue = visitor.visit_pre(hir) {
-            if let Some(frame) = build_stack_frame(hir) {
-                // New stack frame for the hir. Push the hir and its frame onto the stack,
-                // and visit its first children.
-                let child = frame.hir;
-                stack.push((frame, hir));
-                hir = child;
-                continue;
-            }
+        if let VisitAction::Continue = visitor.visit_pre(hir)
+            && let Some(frame) = build_stack_frame(hir)
+        {
+            // New stack frame for the hir. Push the hir and its frame onto the stack,
+            // and visit its first children.
+            let child = frame.hir;
+            stack.push((frame, hir));
+            hir = child;
+            continue;
         }
 
         // Hir has either no children or `VisitAction::Skip` was returned. End the visit on

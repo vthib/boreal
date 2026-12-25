@@ -243,20 +243,19 @@ fn range_as_hex_token(input: Input, in_alternatives: bool) -> ParseResult<Token>
     let (input, range) = range(input)?;
 
     // Some jumps are forbidden inside an alternatives
-    if in_alternatives {
-        if let Err(kind) = validate_jump_in_alternatives(&range) {
-            return Err(nom::Err::Failure(Error::new(
-                input.get_span_from(start),
-                kind,
-            )));
-        }
+    if in_alternatives && let Err(kind) = validate_jump_in_alternatives(&range) {
+        return Err(nom::Err::Failure(Error::new(
+            input.get_span_from(start),
+            kind,
+        )));
     }
 
     // Jump of one is equivalent to ??
-    if let Some(to) = &range.to {
-        if range.from == *to && range.from == 1 {
-            return Ok((input, Token::MaskedByte(0, Mask::All)));
-        }
+    if let Some(to) = &range.to
+        && range.from == *to
+        && range.from == 1
+    {
+        return Ok((input, Token::MaskedByte(0, Mask::All)));
     }
     Ok((input, Token::Jump(range)))
 }
