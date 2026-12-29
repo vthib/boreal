@@ -30,7 +30,7 @@ authenticode-verify = ["boreal/authenticode-verify"]
 [dependencies]
 boreal = { path = "../boreal", version = "1.4.1", features = ["memmap"] }
 
-parking_lot = "0.12"
+parking_lot = "0.13"
 pyo3 = { version = "0.30", features = ["abi3", "abi3-py311", "extension-module", "macros"] }
 
 [lints]
