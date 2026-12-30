@@ -787,7 +787,7 @@ fn test_input_cannot_read() {
             .stderr(
                 predicate::str::contains(format!("Cannot scan file {}", child.display())).and(
                     predicate::str::contains(format!(
-                        "IO error for operation on {}",
+                        "{}: i/o error for operation",
                         subdir.display()
                     )),
                 ),
