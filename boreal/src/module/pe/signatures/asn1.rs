@@ -99,7 +99,7 @@ pub struct SignerInfo<'a> {
     )]
     pub signed_attrs: Option<SignedAttrs<'a>>,
     pub signature_algorithm: AlgorithmIdentifierRef<'a>,
-    pub signature: OctetStringRef<'a>,
+    pub signature: &'a OctetStringRef,
     #[asn1(
         context_specific = "1",
         tag_mode = "IMPLICIT",
@@ -141,9 +141,11 @@ pub struct SignedAttrs<'a> {
 }
 
 impl<'a> der::DecodeValue<'a> for SignedAttrs<'a> {
+    type Error = der::Error;
+
     fn decode_value<R: Reader<'a>>(decoder: &mut R, header: der::Header) -> der::Result<Self> {
         let mut attrs = Vec::new();
-        decoder.read_nested(header.length, |decoder| {
+        decoder.read_nested(header.length(), |decoder| {
             let value = decoder.read_slice(decoder.remaining_len())?;
             let mut decoder = der::SliceReader::new(value)?;
 
@@ -207,7 +209,7 @@ pub enum SignerIdentifier<'a> {
     IssuerAndSerialNumber(IssuerAndSerialNumber<'a>),
 
     #[asn1(context_specific = "0", tag_mode = "IMPLICIT")]
-    SubjectKeyIdentifier(OctetStringRef<'a>),
+    SubjectKeyIdentifier(&'a OctetStringRef),
 }
 
 impl ValueOrd for SignerIdentifier<'_> {
@@ -329,7 +331,7 @@ pub struct SpcAttributeTypeAndOptionalValue<'a> {
 #[derive(Clone, Debug, Eq, PartialEq, Sequence)]
 pub struct DigestInfo<'a> {
     pub digest_algorithm: AlgorithmIdentifierRef<'a>,
-    pub digest: OctetStringRef<'a>,
+    pub digest: &'a OctetStringRef,
 }
 
 /// `TstInfo` object.
@@ -368,8 +370,10 @@ pub struct TstInfo<'a> {
 }
 
 impl<'a> der::DecodeValue<'a> for TstInfo<'a> {
+    type Error = der::Error;
+
     fn decode_value<R: Reader<'a>>(decoder: &mut R, header: der::Header) -> der::Result<Self> {
-        decoder.read_nested(header.length, |decoder| {
+        decoder.read_nested(header.length(), |decoder| {
             let version = decoder.tlv_bytes()?;
             let policy = decoder.tlv_bytes()?;
             let message_imprint = decoder.decode()?;
@@ -403,12 +407,14 @@ impl der::FixedTag for TstInfo<'_> {
 pub struct GeneralizedTimeWithFrac(pub GeneralizedTime);
 
 impl<'a> der::DecodeValue<'a> for GeneralizedTimeWithFrac {
+    type Error = der::Error;
+
     fn decode_value<R: Reader<'a>>(decoder: &mut R, header: der::Header) -> der::Result<Self> {
         use der::FixedTag;
 
-        let s = decoder.read_slice(header.length)?;
+        let s = decoder.read_slice(header.length())?;
         if s.len() < 15 || s[s.len() - 1] != b'Z' {
-            return Err(Self::TAG.value_error());
+            return Err(der::Error::new(Self::TAG.value_error(), decoder.position()));
         }
 
         // The slice should look like
@@ -424,7 +430,7 @@ impl<'a> der::DecodeValue<'a> for GeneralizedTimeWithFrac {
         let mut subreader = der::SliceReader::new(&bytes)?;
         GeneralizedTime::decode_value(
             &mut subreader,
-            der::Header::new(header.tag, der::Length::new(15))?,
+            der::Header::new(header.tag(), der::Length::new(15)),
         )
         .map(Self)
     }
@@ -446,7 +452,7 @@ impl der::FixedTag for GeneralizedTimeWithFrac {
 #[derive(Clone, Debug, Eq, PartialEq, Sequence)]
 pub struct MessageImprint<'a> {
     pub hash_algorithm: AlgorithmIdentifierRef<'a>,
-    pub hashed_message: OctetStringRef<'a>,
+    pub hashed_message: &'a OctetStringRef,
 }
 
 /// The `SignedData` type is defined in [RFC 5652 Section 5.1].
@@ -470,7 +476,7 @@ pub struct SignedData<'a> {
     #[asn1(context_specific = "0", tag_mode = "IMPLICIT", optional = "true")]
     pub certificates: Option<Certificates<'a>>,
     #[asn1(context_specific = "1", tag_mode = "IMPLICIT", optional = "true")]
-    pub crls: Option<AnyRef<'a>>,
+    pub crls: Option<&'a OctetStringRef>,
     pub signer_infos: SetOfVec<SignerInfo<'a>>,
 }
 
@@ -512,8 +518,10 @@ pub struct EncapsulatedContentInfo<'a> {
 pub struct Certificates<'a>(pub Vec<CertificateWithThumbprint<'a>>);
 
 impl<'a> der::DecodeValue<'a> for Certificates<'a> {
+    type Error = der::Error;
+
     fn decode_value<R: Reader<'a>>(decoder: &mut R, header: der::Header) -> der::Result<Self> {
-        decoder.read_nested(header.length, |decoder| {
+        decoder.read_nested(header.length(), |decoder| {
             let mut res = Vec::new();
 
             while !decoder.is_finished() {
@@ -717,8 +725,10 @@ pub struct Certificate<'a> {
 }
 
 impl<'a> der::DecodeValue<'a> for Certificate<'a> {
+    type Error = der::Error;
+
     fn decode_value<R: Reader<'a>>(decoder: &mut R, header: der::Header) -> der::Result<Self> {
-        decoder.read_nested(header.length, |decoder| {
+        decoder.read_nested(header.length(), |decoder| {
             let cert_raw = decoder.tlv_bytes()?;
             let tbs_certificate = TbsCertificate::from_der(cert_raw)?;
             let signature_algorithm = decoder.decode()?;
